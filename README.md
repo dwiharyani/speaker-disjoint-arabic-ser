@@ -1,114 +1,129 @@
-# What Survives Speaker-Disjoint Evaluation?
+# Paper 1 — Integrated Gradients Visualization Pack
 
-Code and aggregate results for the paper *What Survives Speaker-Disjoint Evaluation? Leakage, Corpus
-Exposure and Unreliable Confidence in Cross-Corpus Arabic Speech Emotion Recognition*.
+This pack contains a **reusable and style-locked visualization workflow** for the Stage-102 XLS-R Integrated Gradients results.
 
-The study re-evaluates four Arabic emotional-speech corpora (SAUDI, YSED, ERD-MA and KEDAS; Angry,
-Happy, Neutral and Sad) with CatBoost classifiers on the 88 eGeMAPSv02 functionals. It compares four
-corpus-exposure regimes (Within, Cross, Pooled and leave-one-domain-out, LODO) under speaker-disjoint
-five-fold cross-validation with three repeats, and evaluates KEDAS additionally sentence-disjoint.
+It is designed for the outputs produced by your last two jobs:
+- `ig102_saudi_full`
+- `ig102_full` (array jobs for the remaining corpora)
 
-**No speech, features or per-recording outputs are distributed.** The corpora must be obtained from
-their providers under their own licences (see [Data](#data)).
+So in practice, this pack expects the final Stage-102 results for:
+- SAUDI
+- YSED
+- ERDMA
+- KEDAS
 
-## Repository layout
+---
 
-| Path | Content |
-|---|---|
-| `src/features/` | Extraction of the 88 eGeMAPSv02 functionals with the openSMILE Python package |
-| `src/speaker_independent/` | Analysis pipeline, steps 0–15 (one script per step, shared code in `common.py`) |
-| `configs/speaker_independent/locked_hyperparameters.json` | The fixed CatBoost configurations used in every fit |
-| `provenance/hyperparameter_selection/` | Scripts and selection summaries of the hyperparameter search that produced those configurations |
-| `slurm/` | One Slurm job per step, `env.sh` (paths and container), `run_pipeline.sh` |
-| `environment/` | Exact package versions of the environment used |
-| `results/` | Aggregate tables, summaries and figures as reported in the paper |
+## Expected input files
+For each corpus, the scripts expect these two files:
+- `ig_recording_summary.csv`
+- `ig_profiles_100bins.csv`
 
-## Data
+The loader searches recursively under `stage_root`, so you do **not** need to hardcode each file path if your folder structure is slightly different.
 
-| Corpus | Reference | Access |
-|---|---|---|
-| SAUDI | Aljuhani et al. (2021), Saudi-dialect emotional speech | from the authors of the corpus |
-| YSED | Derhem et al. (2025), Yemeni emotional speech | from the corpus release |
-| ERD-MA | Ouali and El Garouani (2025), MDER-MA, *Data in Brief* | from the data repository of the article |
-| KEDAS | Belhadj et al. (2022); LDC2023S10 | Linguistic Data Consortium licence |
-
-Only the four shared emotions are analysed. `results/excluded_recordings.csv` lists the exact
-duplicates that were removed (identifiers as distributed with ERD-MA).
-
-### Expected input
-
-The scripts take `--root`, a project folder that contains one feature table per corpus:
-
-```
-<root>/features/external_v1/saudi_egemaps88_v1.csv
-<root>/features/final_v1/ysed_egemaps88_v1.csv
-<root>/features/final_v1/erdma_egemaps88_v1.csv
-<root>/features/final_v1/kedas_egemaps88_v1.csv
-```
-
-Each table has one row per recording with the columns `sample_id` (or `sample_key`), `original_id`
-(the corpus file name), `emotion`, `outer_split` (`development` or `locked_test`, the single
-recording-level split audited in the paper) and the 88 eGeMAPSv02 functionals in openSMILE order.
-`src/features/` produces these tables from the audio files. All outputs are written to `<root>/results/`.
-
-Speaker or group identities are recovered from the file names (`make_speaker_groups.py`):
-
-| Corpus | Group used for disjoint folds |
-|---|---|
-| YSED | speaker code in the last field of the file name (67 speakers) |
-| KEDAS | speaker code in the file name (500 speakers); the sentence code defines the sentence-disjoint folds |
-| ERD-MA | gender + age + user identifier from `Emotion_Gender_Age_UserID_Sample` (66 groups, plus two groups for non-standard names) |
-| SAUDI | emotion + source clip (no speaker identities are released, so SAUDI folds are clip-disjoint) |
-
-## Running
-
-The pipeline was run on a Slurm cluster inside an Apptainer container. Paths, container and Python
-environment are set in `slurm/env.sh` and can be overridden with environment variables:
+Typical use:
 
 ```bash
-export PROJECT_ROOT=/path/to/project     # contains features/ and envs/; receives results/
-export SIF=/path/to/container.sif        # any image with Python 3.10
-export VENV_PYTHON=envs/xai_ser_env/bin/python   # relative to PROJECT_ROOT
-# place this repository inside PROJECT_ROOT, then from the repository root:
-bash slurm/run_pipeline.sh --all         # steps 0-2 and 5-14
-bash slurm/run_pipeline.sh --nested      # adds steps 3-4 (nested re-selection, first repeat)
-sbatch slurm/15_paper_numbers.sbatch     # step 15, after steps 0, 1 and 8
+python run_all.py \
+  --stage-root /project/g202527350/xai_ser/results/paper1/stage102_xlsr_integrated_gradients_v1 \
+  --output-dir /project/g202527350/xai_ser/results/paper1/stage102_xlsr_integrated_gradients_v1/paper_figures
 ```
 
-Without Slurm, each script runs directly: `python src/speaker_independent/<script>.py --root <root>`
-(array steps read `SLURM_ARRAY_TASK_ID`; set it to each task index in turn).
+---
 
-## Steps and where their results appear in the paper
+## Figure list
 
-| Step | Script | Output (under `results/`) | Paper |
-|---|---|---|---|
-| 0 | `make_speaker_groups.py` | `speaker_groups/group_report.txt` | data audit; overlap in the recording-level split; duplicates |
-| 1–2 | `fixed_cv.py`, `summarize_fixed_cv.py` | `fixed_cv/summary/` | main results, protocol comparison, 1-NN baseline, seeds, size-matched control |
-| 3–4 | `nested_cv.py`, `summarize_nested_cv.py` | `nested_cv/summary/` | nested speaker-grouped re-selection (configuration robustness) |
-| 5–6 | `shap_analysis.py`, `summarize_shap.py`, `persistence_screen.py` | `shap/summary/` | Pooled vs LODO TreeSHAP rankings; persistence screens; strict diagnostics |
-| 7 | `render_figures.py` | `figures/` | figures of the four regimes, explanations and calibration |
-| 8–9 | `geometry_leaf.py`, `render_geometry_pca.py` | `geometry_leaf/summary/`, `figures/` | geometry–leaf signatures; emotion-conditioned PCA |
-| 10 | `failure_detection.py` | `failure_detection/` | confidence on unseen corpora; label-free error detection |
-| 11–13 | `normalization_cv.py`, `target_speakers.py`, `summarize_adaptation.py` | `adaptation/`, `figures/` | feature normalization; added target speakers |
-| 14 | `erdma_grouping_sensitivity.py` | `erdma_grouping/` | conservative ERD-MA grouping; label–file-name check |
-| 15 | `paper_numbers_audit.py` | `paper_numbers/` | KEDAS confusion and sentence identification, per-repeat scores, MSP AUROC intervals, training sizes, validation folds of the search |
+### A. Dataset / performance overview
+High-level overview of:
+- corpus size
+- accuracy
+- attribution concentration
+- top-10 mass
+- top-20 mass
 
-Protocol details (fold construction, bootstrap intervals, decision rules) are given in the Methods
-section of the paper and in the header of each script.
+### B. Metric distributions
+Distribution plots for:
+- convergence delta
+- entropy
+- concentration
+- top-10 mass
+- top-20 mass
+split by corpus and correctness.
 
-## Configurations
+### C. Correct vs incorrect temporal profiles
+Mean temporal IG profiles (100 bins) for correct vs incorrect predictions.
 
-`configs/speaker_independent/locked_hyperparameters.json` holds the nine configurations (four Within,
-one Pooled, four LODO). They were selected from 24 candidates by five-fold cross-validation on the
-development part of the recording-level split, with early stopping (100 rounds, at most 2,000
-iterations); each LODO configuration was selected on its three source corpora only. The scripts and
-selection summaries are in `provenance/hyperparameter_selection/`; they document the selection and
-expect the intermediate files of that search, so they are not part of the runnable pipeline.
+### D. Emotion-wise profile lines
+Mean absolute IG profile across 100 bins for each emotion, faceted by corpus.
 
-## Licence
+### E. Temporal focus summary
+Which emotion/corpus combinations are more concentrated or diffuse.
 
-Code: MIT (see `LICENSE`). The corpora remain under their providers' licences.
+### F. Temporal signature heatmap  **(strong paper figure)**
+Heatmap of mean IG profiles for every corpus-emotion combination.
 
-## Citation
+### G. Geometry / embedding map  **(strong paper figure)**
+2D embedding of per-recording IG profiles using PCA (or UMAP if available).
+Shows whether profiles cluster by emotion/corpus/correctness.
 
-Citation details will be added on publication.
+### H. Peak-window fingerprint bubble map  **(strong paper figure)**
+Bubble-style temporal fingerprint inspired by the reference concept-token figure.
+Shows which temporal regions dominate the attributions.
+
+### I. Integrated dashboard
+Publication-style summary figure combining temporal concentration, profiles, and error patterns.
+
+---
+
+## Color consistency
+The style file locks the visual identity.
+
+### Emotion colors (fixed)
+- Angry   → `#D95F5F`
+- Happy   → `#5AAE61`
+- Neutral → `#5DA5DA`
+- Sad     → `#9B7FD1`
+
+### Corpus colors (fixed)
+- SAUDI → `#C17C2F`
+- YSED  → `#4C78A8`
+- ERDMA → `#59A14F`
+- KEDAS → `#B279A2`
+
+Do **not** change these unless you intentionally want a new visual identity.
+
+---
+
+## Notes on the data structure
+`ig_recording_summary.csv` is expected to contain recording-level metadata and summary metrics.
+
+`ig_profiles_100bins.csv` is expected to contain:
+- metadata columns:
+  - `corpus`
+  - `canonical_index`
+  - `recording_key`
+  - `true_label_id`
+  - `predicted_label_id`
+- profile columns:
+  - `abs_bin_000 ... abs_bin_099`
+  - `signed_bin_000 ... signed_bin_099`
+
+---
+
+## Recommended figure priority for the paper
+If you want the most attractive / useful figures first, prioritize:
+1. **Figure F** — temporal signature heatmap
+2. **Figure G** — geometry / embedding map
+3. **Figure H** — bubble fingerprint map
+4. **Figure I** — integrated dashboard
+5. **Figure C** — correct vs incorrect temporal profile
+
+---
+
+## Reuse rule
+If later you generate new IG results with the same schema, reuse this exact pack:
+- keep `style_ig.py`
+- only change `--stage-root`
+- rerun `run_all.py`
+
+That will keep the figures visually consistent across experiments.

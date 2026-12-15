@@ -1,0 +1,39 @@
+{
+  "corpus": "KEDAS",
+  "selection_metric": "mean 5-fold development Macro-F1",
+  "tie_breakers": [
+    "mean UAR descending",
+    "Macro-F1 SD ascending",
+    "depth ascending",
+    "learning rate ascending"
+  ],
+  "best_config_id": "C13",
+  "hyperparameters": {
+    "iterations_max_tuning": 2000,
+    "depth": 6,
+    "learning_rate": 0.05,
+    "l2_leaf_reg": 3.0,
+    "random_strength": 0.0,
+    "loss_function": "MultiClass",
+    "random_seed": 42,
+    "early_stopping_rounds": 100
+  },
+  "cv_mean_macro_f1": 0.9085308092576048,
+  "cv_std_macro_f1": 0.008980736728038091,
+  "cv_mean_uar": 0.9085294117647059,
+  "cv_mean_accuracy": 0.9085294117647059,
+  "fold_best_trees": [
+    1999,
+    2000,
+    1997,
+    1996,
+    1999
+  ],
+  "final_refit_tree_budget": 1999,
+  "development_rows": 3400,
+  "locked_test_rows": 600,
+  "locked_test_used_during_tuning": false,
+  "feature_count": 88,
+  "feature_file": "/workspace/features/final_v1/kedas_egemaps88_v1.csv",
+  "feature_file_sha256": "495dd7dcf19fb2effd5c2700ac4364d78a18d4787aaf60eb2034b0c137b4bd4a"
+}

@@ -1,0 +1,75 @@
+{
+  "_source": {
+    "within": "configs/original/*.json (selected configuration and final refit tree budget per corpus)",
+    "pooled": "results/pooled_catboost_v1/tuning/selected_pooled_config.json (C22)",
+    "lodo": "results/lodo_catboost_v1/leave_out_<target>/tuning/selected_lodo_config.json, keyed by held-out target",
+    "kedas_sentence_disjoint": "Within uses within.KEDAS; Pooled uses pooled"
+  },
+  "within": {
+    "SAUDI": {
+      "depth": 4,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 3.0,
+      "random_strength": 1.0,
+      "iterations": 417
+    },
+    "YSED": {
+      "depth": 6,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 3.0,
+      "random_strength": 1.0,
+      "iterations": 1447
+    },
+    "ERDMA": {
+      "depth": 6,
+      "learning_rate": 0.03,
+      "l2_leaf_reg": 3.0,
+      "random_strength": 1.0,
+      "iterations": 1997
+    },
+    "KEDAS": {
+      "depth": 6,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 3.0,
+      "random_strength": 0.0,
+      "iterations": 1999
+    }
+  },
+  "pooled": {
+    "depth": 8,
+    "learning_rate": 0.05,
+    "l2_leaf_reg": 3.0,
+    "random_strength": 1.0,
+    "iterations": 2000
+  },
+  "lodo": {
+    "SAUDI": {
+      "depth": 8,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 3.0,
+      "random_strength": 0.0,
+      "iterations": 2000
+    },
+    "YSED": {
+      "depth": 6,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 3.0,
+      "random_strength": 0.0,
+      "iterations": 2000
+    },
+    "ERDMA": {
+      "depth": 6,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 3.0,
+      "random_strength": 0.0,
+      "iterations": 1996
+    },
+    "KEDAS": {
+      "depth": 8,
+      "learning_rate": 0.03,
+      "l2_leaf_reg": 3.0,
+      "random_strength": 1.0,
+      "iterations": 1998
+    }
+  }
+}

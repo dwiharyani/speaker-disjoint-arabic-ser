@@ -1,0 +1,4 @@
+emotion,feature,n_pairs_high_high,n_pairs_high_shift,n_pairs_d_ge_0_8,mean_abs_d,n_positive_d,n_negative_d,n_directed_high_high,direction_consistency,pooled_importance,pooled_shap_percentile,shared_importance,shared_shap_percentile,directed_persistent,pooled_persistent,high_shared_shap,persistent_shift,strict_diagnostic
+Angry,loudness_sma3_stddevNorm,4,4,4,0.8999212768679481,1,5,6,0.8333333333333334,0.2969288640639464,1.0,0.1421468615146075,0.9886363636363636,True,False,True,True,True
+Happy,slopeUV500-1500_sma3nz_amean,4,4,4,1.1443675339342672,1,5,6,0.8333333333333334,0.18991243476441833,0.9772727272727273,0.13742656225247962,0.9659090909090909,True,False,True,True,True
+Sad,loudness_sma3_stddevNorm,4,4,4,0.8186313750331999,1,5,6,0.8333333333333334,0.1995501185293728,0.9659090909090909,0.12361840908796709,0.8863636363636364,True,False,True,True,True

@@ -1,0 +1,39 @@
+{
+  "corpus": "YSED",
+  "selection_metric": "mean 5-fold development Macro-F1",
+  "tie_breakers": [
+    "mean UAR descending",
+    "Macro-F1 SD ascending",
+    "depth ascending",
+    "learning rate ascending"
+  ],
+  "best_config_id": "C14",
+  "hyperparameters": {
+    "iterations_max_tuning": 2000,
+    "depth": 6,
+    "learning_rate": 0.05,
+    "l2_leaf_reg": 3.0,
+    "random_strength": 1.0,
+    "loss_function": "MultiClass",
+    "random_seed": 42,
+    "early_stopping_rounds": 100
+  },
+  "cv_mean_macro_f1": 0.7640191729961958,
+  "cv_std_macro_f1": 0.03184656319810694,
+  "cv_mean_uar": 0.7637491342690923,
+  "cv_mean_accuracy": 0.7641396975518447,
+  "fold_best_trees": [
+    1821,
+    1100,
+    1786,
+    1138,
+    1447
+  ],
+  "final_refit_tree_budget": 1447,
+  "development_rows": 1009,
+  "locked_test_rows": 179,
+  "locked_test_used_during_tuning": false,
+  "feature_count": 88,
+  "feature_file": "/workspace/features/final_v1/ysed_egemaps88_v1.csv",
+  "feature_file_sha256": "25ee5dce4c3fa62efda67a4ad00193ca767843c36525b2cd0544a6d9fdd73f3b"
+}

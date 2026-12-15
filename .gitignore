@@ -1,0 +1,23 @@
+# data and outputs are never committed
+features/
+envs/
+logs/
+*.wav
+*.flac
+*.mp3
+*.npz
+*.npy
+*.pkl
+*.cbm
+*.parquet
+results/**/predictions.csv
+results/**/recordings.csv
+results/speaker_groups/group_manifest.csv
+__pycache__/
+.ipynb_checkpoints/
+.apptainer/
+.env
+*.log
+*.out
+*.err
+.DS_Store

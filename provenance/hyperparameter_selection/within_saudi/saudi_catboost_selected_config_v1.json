@@ -1,0 +1,33 @@
+{
+  "stage": "saudi_catboost_within_corpus_tuning_v1",
+  "status": "PASS",
+  "test_used_for_model_selection": false,
+  "development_rows": 146,
+  "locked_test_rows": 26,
+  "cv_folds": 5,
+  "search_configurations": 24,
+  "selection_metric": "mean 5-fold Macro-F1",
+  "tie_break_order": [
+    "higher mean UAR",
+    "lower Macro-F1 SD",
+    "shallower depth",
+    "lower learning rate",
+    "config_id deterministic order"
+  ],
+  "selected_config_id": "C06",
+  "selected_parameters": {
+    "depth": 4,
+    "learning_rate": 0.05,
+    "l2_leaf_reg": 3.0,
+    "random_strength": 1.0
+  },
+  "selected_cv_mean_macro_f1": 0.5906197054098105,
+  "selected_cv_macro_f1_sd": 0.09678367928740965,
+  "selected_cv_mean_uar": 0.6044372294372294,
+  "selected_cv_mean_accuracy": 0.6579310344827586,
+  "selected_final_tree_budget": 417,
+  "feature_sha256": "45c5b95d1d5e43ae7159598282351896b11039d40cf3e7b303f8878706fa5bf6",
+  "max_iterations": 2000,
+  "early_stopping_rounds": 100,
+  "random_seed": 42
+}
